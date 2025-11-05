@@ -1,4 +1,4 @@
-# sb-validations
+# SpringBoot based validations
 
 Example implementation of set validators for number of requests.
 Demonstrated
