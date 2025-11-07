@@ -3,6 +3,7 @@ package com.github.taller.sbvlaidations.service;
 import com.github.taller.sbvlaidations.validators.IChain01Validator;
 import com.github.taller.sbvlaidations.validators.chain01.DocumentValidator;
 import com.github.taller.sbvlaidations.validators.chain02.AddressValidator;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -21,6 +22,7 @@ class ValidatorOnServiceIntegrationTest {
     private ValidatorOnService sut;
 
     @Test
+    @DisplayName("Checking applicationContext, to be sure chain01Validators contains beans from chain01 in expected order.")
     void chain01Verifier() {
         List<IChain01Validator> chain01 = (List<IChain01Validator>) getField(sut, "chain01Validators");
 
@@ -31,6 +33,7 @@ class ValidatorOnServiceIntegrationTest {
     }
 
     @Test
+    @DisplayName("Checking applicationContext, to be sure chain02Validators contains beans from chain02 in expected order.")
     void chain02Verifier() {
         List<IChain01Validator> chain01 = (List<IChain01Validator>) getField(sut, "chain02Validators");
 

@@ -20,7 +20,8 @@ public class AddressValidator implements IChain02Validator {
     @Override
     public boolean isApplicable(ValidationDto validationDto) {
         Predicate<ValidationResultDto> hasErrorsPredicate
-                = dto -> dto.validationResult() == ValidationResult.ERROR;
+                = dto -> dto.validationResult() == ValidationResult.ERROR
+                && dto.clazz() == com.github.taller.sbvlaidations.validators.chain02.NameValidator.class;
         boolean hasErrors = validationDto.getValidationResultDtoList().stream()
                 .anyMatch(hasErrorsPredicate);
 

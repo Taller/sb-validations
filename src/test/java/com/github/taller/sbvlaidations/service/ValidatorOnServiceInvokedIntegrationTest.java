@@ -5,6 +5,7 @@ import com.github.taller.sbvlaidations.dto.ValidationResultDto;
 import com.github.taller.sbvlaidations.testdto.NameAddressRequestDto;
 import com.github.taller.sbvlaidations.validators.chain01.DocumentValidator;
 import com.github.taller.sbvlaidations.validators.chain02.AddressValidator;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,10 +37,11 @@ class ValidatorOnServiceInvokedIntegrationTest {
     private AddressValidator addressValidator;
 
     @Test
+    @DisplayName("Verifying that all validators from chain01 was invoked.")
     void shouldInvokeAllValidatorsOnChain01() {
         doAnswer(invocation -> {
             List<ValidationResultDto> errors = ((ValidationDto) invocation.getArgument(0)).getValidationResultDtoList();
-            errors.add(ValidationResultDto.info("Document is OK"));
+            errors.add(ValidationResultDto.info(DocumentValidator.class, "Document is OK"));
 
             return Void.TYPE;
         })
@@ -48,7 +50,7 @@ class ValidatorOnServiceInvokedIntegrationTest {
 
         doAnswer(invocation -> {
             List<ValidationResultDto> errors = ((ValidationDto) invocation.getArgument(0)).getValidationResultDtoList();
-            errors.add(ValidationResultDto.info("Name is OK"));
+            errors.add(ValidationResultDto.info(com.github.taller.sbvlaidations.validators.chain01.NameValidator.class, "Name is OK"));
 
             return Void.TYPE;
         })
@@ -58,8 +60,10 @@ class ValidatorOnServiceInvokedIntegrationTest {
         List<ValidationResultDto> errors = sut.ValidateWithChain01(new NameAddressRequestDto());
         assertNotNull(errors);
         assertEquals(2, errors.size());
-        assertEquals(ValidationResultDto.info("Name is OK"), errors.get(0));
-        assertEquals(ValidationResultDto.info("Document is OK"), errors.get(1));
+        assertEquals(com.github.taller.sbvlaidations.validators.chain01.NameValidator.class, errors.get(0).clazz());
+        assertEquals("Name is OK", errors.get(0).message());
+        assertEquals(DocumentValidator.class, errors.get(1).clazz());
+        assertEquals("Document is OK", errors.get(1).message());
         verify(documentValidator, times(1))
                 .validate(any());
         verify(nameValidatorChain01, times(1))
@@ -68,10 +72,11 @@ class ValidatorOnServiceInvokedIntegrationTest {
 
 
     @Test
+    @DisplayName("Verifying that all validators from chain02 was invoked.")
     void shouldInvokeAllValidatorsOnChain02() {
         doAnswer(invocation -> {
             List<ValidationResultDto> errors = ((ValidationDto) invocation.getArgument(0)).getValidationResultDtoList();
-            errors.add(ValidationResultDto.info("Address is OK"));
+            errors.add(ValidationResultDto.info(AddressValidator.class, "Address is OK"));
 
             return Void.TYPE;
         })
@@ -80,7 +85,7 @@ class ValidatorOnServiceInvokedIntegrationTest {
 
         doAnswer(invocation -> {
             List<ValidationResultDto> errors = ((ValidationDto) invocation.getArgument(0)).getValidationResultDtoList();
-            errors.add(ValidationResultDto.info("Name is OK"));
+            errors.add(ValidationResultDto.info(com.github.taller.sbvlaidations.validators.chain02.NameValidator.class, "Name is OK"));
 
             return Void.TYPE;
         })
@@ -90,8 +95,10 @@ class ValidatorOnServiceInvokedIntegrationTest {
         List<ValidationResultDto> errors = sut.ValidateWithChain02(new NameAddressRequestDto());
         assertNotNull(errors);
         assertEquals(2, errors.size());
-        assertEquals(ValidationResultDto.info("Name is OK"), errors.get(0));
-        assertEquals(ValidationResultDto.info("Address is OK"), errors.get(1));
+        assertEquals(com.github.taller.sbvlaidations.validators.chain02.NameValidator.class, errors.get(0).clazz());
+        assertEquals("Name is OK", errors.get(0).message());
+        assertEquals(AddressValidator.class, errors.get(1).clazz());
+        assertEquals("Address is OK", errors.get(1).message());
 
         verify(addressValidator, times(1))
                 .validate(any());
@@ -100,10 +107,11 @@ class ValidatorOnServiceInvokedIntegrationTest {
     }
 
     @Test
+    @DisplayName("Verifying that all validators from chain01 was invoked. But condition from AddressValidator.class do not allow to invoke it due to previous error.")
     void shouldInvokeWhichApplicableValidatorsOnChain02() {
         doAnswer(invocation -> {
             List<ValidationResultDto> errors = ((ValidationDto) invocation.getArgument(0)).getValidationResultDtoList();
-            errors.add(ValidationResultDto.info("Address is OK"));
+            errors.add(ValidationResultDto.info(AddressValidator.class, "Address is OK"));
 
             return Void.TYPE;
         })
@@ -112,7 +120,7 @@ class ValidatorOnServiceInvokedIntegrationTest {
 
         doAnswer(invocation -> {
             List<ValidationResultDto> errors = ((ValidationDto) invocation.getArgument(0)).getValidationResultDtoList();
-            errors.add(ValidationResultDto.error("Name has ERROR"));
+            errors.add(ValidationResultDto.error(com.github.taller.sbvlaidations.validators.chain02.NameValidator.class, "Name has ERROR"));
 
             return Void.TYPE;
         })
@@ -122,7 +130,8 @@ class ValidatorOnServiceInvokedIntegrationTest {
         List<ValidationResultDto> errors = sut.ValidateWithChain02(new NameAddressRequestDto());
         assertNotNull(errors);
         assertEquals(1, errors.size());
-        assertEquals(ValidationResultDto.error("Name has ERROR"), errors.getFirst());
+        assertEquals(com.github.taller.sbvlaidations.validators.chain02.NameValidator.class, errors.getFirst().clazz());
+        assertEquals("Name has ERROR", errors.getFirst().message());
 
         verify(addressValidator, times(0))
                 .validate(any());
